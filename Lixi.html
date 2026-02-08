@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Lì xì Tết 🧧</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+body{
+  height:100vh;
+  background:url("background.jpg") center/cover no-repeat;
+  overflow:hidden;
+  color:#fff;
+}
+
+/* ===== GLOW ===== */
+#glow{
+  position:fixed;
+  inset:0;
+  background:radial-gradient(circle,rgba(255,215,0,.45),rgba(255,215,0,0));
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .8s ease;
+}
+#glow.active{opacity:1}
+
+/* ===== PHÁO HOA ===== */
+#fireworks{position:fixed;inset:0;z-index:-1}
+
+/* ===== HOA ĐÀO (NHỎ) ===== */
+.petal{
+  position:fixed;
+  top:-60px;
+  width:40px;
+  pointer-events:none;
+  animation:fall linear infinite;
+}
+@keyframes fall{
+  to{transform:translateX(140px) translateY(120vh) rotate(360deg)}
+}
+
+/* ===== BỤI VÀNG ===== */
+.dust{
+  position:fixed;
+  top:-10px;
+  width:5px;height:5px;
+  border-radius:50%;
+  background:radial-gradient(circle,#fff6a5,#ffd700,#ffae00);
+  animation:fall linear infinite,twinkle 1.8s ease-in-out infinite;
+}
+@keyframes twinkle{50%{opacity:.3;transform:scale(1.8)}}
+
+/* ===== MÀN ===== */
+.screen{
+  position:absolute;inset:0;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+}
+.hidden{display:none}
+
+/* ===== DECOR ===== */
+.decor{
+  position:absolute;
+  width:220px;
+  animation:pop 1s ease-out,float 4s ease-in-out infinite;
+}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+@keyframes float{50%{transform:translateY(-15px)}}
+
+/* ===== CHIM ===== */
+.bird{
+  position:absolute;
+  width:60px;
+  animation:fly linear infinite;
+}
+@keyframes fly{
+  from{transform:translateX(-120px);opacity:0}
+  10%{opacity:1}
+  to{transform:translateX(120vw) translateY(-80px);opacity:0}
+}
+
+/* ===== INPUT ===== */
+input{
+  padding:14px 22px;
+  border-radius:30px;
+  border:none;
+  font-size:16px;
+  margin:15px 0;
+}
+button{
+  padding:12px 34px;
+  border-radius:30px;
+  border:none;
+  background:gold;
+  color:#b00000;
+  font-size:18px;
+  cursor:pointer;
+  box-shadow:0 0 20px gold;
+}
+
+/* ===== LÌ XÌ ===== */
+.envelope{
+  width:260px;
+  cursor:pointer;
+  animation:pulse 2.2s infinite;
+}
+@keyframes pulse{
+  0%{transform:scale(1)}
+  20%{transform:scale(1.2)}
+  40%{transform:scale(1.2)}
+  60%{transform:scale(1.2)}
+  100%{transform:scale(1)}
+}
+
+/* ===== THIỆP ===== */
+.card{
+  background:linear-gradient(145deg,#fff1b8,#ffd666);
+  color:#8c1d00;
+  padding:30px;
+  border-radius:20px;
+  width:340px;
+  box-shadow:0 0 30px gold,inset 0 0 15px #fff;
+  animation:pop .8s ease;
+}
+.money{font-size:36px;margin-bottom:15px;color:#b00000}
+</style>
+</head>
+
+<body>
+
+<canvas id="fireworks"></canvas>
+<div id="glow"></div>
+
+<!-- HOA + BỤI -->
+<script>
+for(let i=0;i<45;i++){
+  let p=document.createElement("img");
+  p.src=Math.random()>.5?"petal1.png":"petal2.png";
+  p.className="petal";
+  p.style.left=Math.random()*100+"vw";
+  p.style.animationDuration=10+Math.random()*6+"s";
+  document.body.appendChild(p);
+}
+for(let i=0;i<80;i++){
+  let d=document.createElement("div");
+  d.className="dust";
+  d.style.left=Math.random()*100+"vw";
+  d.style.animationDuration=5+Math.random()*6+"s";
+  document.body.appendChild(d);
+}
+</script>
+
+<!-- DECOR -->
+<script>
+["decor-1.png","decor-2.png","decor-1.png","decor-2.png","decor-1.png","decor-2.png"]
+.forEach(src=>{
+  const d=document.createElement("img");
+  d.src=src;
+  d.className="decor";
+  d.style.top=Math.random()*100+"%";
+  d.style.left=Math.random()*100+"%";
+  document.body.appendChild(d);
+});
+</script>
+
+<!-- CHIM -->
+<script>
+for(let i=0;i<6;i++){
+  const b=document.createElement("img");
+  b.src="bird.png";
+  b.className="bird";
+  b.style.top=20+Math.random()*30+"%";
+  b.style.animationDuration=16+Math.random()*10+"s";
+  document.body.appendChild(b);
+}
+</script>
+
+<!-- MÀN 1 -->
+<div class="screen" id="screen1">
+  <h2>Nhập tên để nhận lì xì 🧧</h2>
+  <input id="nameInput" placeholder="Tên của bạn">
+  <button onclick="start()">Nhận lì xì</button>
+</div>
+
+<!-- LOADING -->
+<div class="screen hidden" id="loading">
+  <h2>Đang mở phong bao lì xì...</h2>
+</div>
+
+<!-- MÀN 2 -->
+<div class="screen hidden" id="screen2">
+  <h2 id="welcome"></h2>
+  <img src="li-xi-1.png" class="envelope" onclick="openLixi()">
+</div>
+
+<!-- THIỆP -->
+<div class="screen hidden" id="card">
+  <div class="card">
+    <div class="money" id="money">0 đ</div>
+    <div id="message"></div>
+  </div>
+</div>
+
+<script>
+const wishes=[
+ "Năm Bính Ngọ chúc bạn mã đáo thành công, công việc hanh thông, mọi sự như ý.",
+    "Chúc năm mới Bính Ngọ phi nước đại về phía thành công, tiền tài và may mắn luôn song hành.",
+    "Xuân Bính Ngọ đến, chúc bạn ý chí vững vàng – sự nghiệp thăng hoa – cuộc sống viên mãn.",
+    "Năm Bính Ngọ, chúc bạn đủ nhanh nhạy để nắm cơ hội, đủ bền bỉ để chạm thành công.",
+    "Chúc bạn năm Bính Ngọ vạn sự khởi đầu thuận lợi, càng chạy càng thắng lớn.",
+    "Năm mới Bính Ngọ, chúc sự nghiệp của bạn bứt tốc ngoạn mục, về đích rực rỡ.",
+    "Chúc năm Bính Ngọ công danh tiến tới, tài lộc theo sau, thành công về trước.",
+    "Xuân Bính Ngọ, chúc bạn làm ăn tấn tới, ký đâu thắng đó, dự án nào cũng thành công.",
+    "Năm Bính Ngọ, chúc bạn đường công danh rộng mở như vó ngựa tung bay.",
+    "Chúc năm mới mã lực dồi dào – bản lĩnh vững vàng – sự nghiệp thăng tiến."
+];
+
+function start(){
+  const name=nameInput.value.trim();
+  if(!name) return alert("Nhập tên đi 😭");
+  screen1.classList.add("hidden");
+  loading.classList.remove("hidden");
+  setTimeout(()=>{
+    loading.classList.add("hidden");
+    screen2.classList.remove("hidden");
+    welcome.innerHTML=`🎉 Chúc mừng ${name}, đây là lì xì của bạn 🧧🎉`;
+  },1500);
+}
+
+function openLixi(){
+  if(navigator.vibrate) navigator.vibrate([120,60,120]);
+  glow.classList.add("active");
+  setTimeout(()=>glow.classList.remove("active"),900);
+
+  screen2.classList.add("hidden");
+  card.classList.remove("hidden");
+
+  const target=(Math.floor(Math.random()*990)+10)*1000;
+  let current=0;
+  const step=Math.ceil(target/45);
+
+  const counter=setInterval(()=>{
+    current+=step;
+    if(current>=target){
+      current=target;
+      clearInterval(counter);
+    }
+    money.innerHTML="💰 "+current.toLocaleString("vi-VN")+" đ";
+  },40);
+
+  message.innerHTML=wishes[Math.floor(Math.random()*wishes.length)];
+}
+
+/* PHÁO HOA */
+const c=document.getElementById("fireworks");
+const ctx=c.getContext("2d");
+function resize(){c.width=innerWidth;c.height=innerHeight}
+resize();addEventListener("resize",resize);
+
+setInterval(()=>{
+  ctx.clearRect(0,0,c.width,c.height);
+  const x=Math.random()*c.width;
+  const y=Math.random()*c.height*0.5;
+  const colors=["#ff4d4f","#ffd666","#40a9ff","#73d13d","#f759ab"];
+  for(let i=0;i<40;i++){
+    ctx.beginPath();
+    ctx.arc(x+Math.random()*80-40,y+Math.random()*80-40,2,0,7);
+    ctx.fillStyle=colors[Math.floor(Math.random()*colors.length)];
+    ctx.fill();
+  }
+},700);
+</script>
+
+</body>
+</html>
